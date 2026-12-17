@@ -29,3 +29,6 @@ Thumbs.db
 
 # Course materials
 课件/
+
+# Django secret key
+.django-secret-key
