@@ -1,0 +1,68 @@
+/* 页面整体布局 */
+body {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 20px 60px;
+
+    background: #faf9f6;
+    color: #233332;
+
+    font: 16px/1.85 "Microsoft YaHei", sans-serif;
+    overflow-wrap: anywhere;
+}
+
+
+/* 顶部导航栏 */
+header {
+    display: flex;
+    justify-content: space-between;
+
+    padding: 20px 0;
+    border-bottom: 2px solid #16665d;
+}
+
+
+/* 页面链接 */
+a {
+    color: #16665d;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+
+/* 页面主标题 */
+h1 {
+    margin: 36px 0 0;
+    font-size: 28px;
+}
+
+
+/* 文章标题 */
+h2 {
+    margin: 0;
+    font-size: 22px;
+}
+
+
+/* 文章内容区域 */
+article {
+    padding: 28px 0;
+    border-bottom: 1px solid #d3dcd8;
+}
+
+
+/* 文章数量、作者和发布时间 */
+small,
+.meta {
+    font-size: 14px;
+    color: #526560;
+    font-weight: normal;
+}
+
+.meta {
+    margin: 4px 0 16px;
+}

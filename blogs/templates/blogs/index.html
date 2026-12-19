@@ -1,0 +1,41 @@
+{% extends "blogs/base.html" %}
+
+{% block content %}
+
+<h1>
+    全部文章
+    <small>共 {{ posts|length }} 篇</small>
+</h1>
+
+{% for post in posts %}
+
+    <article>
+
+        <!-- 文章标题 -->
+        <h2>{{ post.title }}</h2>
+
+        <!-- 作者及发布时间 -->
+        <p class="meta">
+
+            {{ post.owner.username }} ·
+
+            <time datetime="{{ post.date_added|date:'c' }}">
+                {{ post.date_added|date:"Y-m-d H:i:s" }}
+            </time>
+
+        </p>
+
+        <!-- 文章正文 -->
+        <div>
+            {{ post.text|linebreaksbr }}
+        </div>
+
+    </article>
+
+{% empty %}
+
+    <p>暂无文章。</p>
+
+{% endfor %}
+
+{% endblock %}

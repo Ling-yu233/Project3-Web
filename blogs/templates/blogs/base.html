@@ -1,0 +1,43 @@
+{% load static %}
+
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="utf-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>
+        {% block title %}首页{% endblock %} · 开发手记
+    </title>
+
+    <link rel="stylesheet"
+          href="{% static 'blogs/style.css' %}">
+</head>
+
+<body>
+
+    <!-- 网站顶部导航 -->
+    <header>
+        <a href="{% url 'blogs:index' %}">
+            开发手记
+        </a>
+
+        {% if user.is_staff %}
+            <a href="{% url 'admin:index' %}">
+                管理后台
+            </a>
+        {% endif %}
+    </header>
+
+    <!-- 页面主体内容 -->
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+</body>
+
+</html>

@@ -15,8 +15,13 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path
+from django.urls import include, path
+
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    # Django 后台管理
+    path("admin/", admin.site.urls),
+
+    # 博客应用路由
+    path("", include("blogs.urls")),
 ]
