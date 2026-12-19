@@ -1,218 +1,116 @@
-﻿# Project 3 - Django Blog
+# 开发手记 · Django 博客
 
-## 项目简介
+深圳大学《Python 程序设计》项目三，完成练习 19-1 Blog 和 19-5 Protected Blog。首页公开展示每篇文章的全文，按发布时间从早到晚排列。注册用户可以发文，只有作者可以编辑原文。访问他人的编辑链接会返回 404。
 
-Python 程序设计课程项目三：Web 开发。
+## 快速运行
 
-使用 Django 框架开发一个具有用户认证、文章发布、
-文章编辑及权限管理功能的博客系统。
+本地验证环境为 Windows、Python 3.13.5、Django 5.2.20、SQLite 3.45.3。依赖版本见 [requirements.txt](requirements.txt)。静态资源随仓库提供，无需另装前端工具或数据库服务。
 
-## 技术栈
+### 首次安装
 
-- Python 3.13
-- Django 5.2 LTS
-- SQLite
-- HTML / CSS / JavaScript
-
-## 环境配置
-
-1. 创建 Python 虚拟环境
-
-    python -m venv .venv
-
-2. 激活虚拟环境（Windows PowerShell）
-
-    .\.venv\Scripts\Activate.ps1
-
-3. 安装项目依赖
-
-    python -m pip install -r requirements.txt
-
-4. 生成本地 Django 密钥（首次运行时执行）
+在 PowerShell 中执行。如果已有项目副本，直接进入包含 `manage.py` 的目录，从创建虚拟环境开始。下面直接调用虚拟环境里的 Python，无需修改脚本执行策略。
 
 ```powershell
-python -c "from django.core.management.utils import get_random_secret_key; open('.django-secret-key', 'x', encoding='utf-8').write(get_random_secret_key())"
+git clone https://github.com/Ling-yu233/Project3-Web.git
+Set-Location Project3-Web
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+if (-not (Test-Path -LiteralPath .django-secret-key)) {
+    .\.venv\Scripts\python.exe -c "from django.core.management.utils import get_random_secret_key; open('.django-secret-key', 'x', encoding='utf-8').write(get_random_secret_key())"
+}
+
+.\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py check
+.\.venv\Scripts\python.exe manage.py createsuperuser
+.\.venv\Scripts\python.exe manage.py runserver
 ```
 
-5. 初始化数据库
+按提示设置本机管理员的用户名和密码。启动后打开 [博客首页](http://127.0.0.1:8000/) 或 [Django 管理后台](http://127.0.0.1:8000/admin/)。按 `Ctrl+C` 停止服务。下次只需在项目根目录执行最后一条命令。
 
-```powershell
-python manage.py migrate
-```
+首次访问显示“暂无文章。”是正常情况。Git 仓库不含开发数据库、账号密码和本地密钥。若提示找不到 `.django-secret-key`，请在项目根目录重新执行上面的密钥生成代码。当前配置使用 `DEBUG=True`，仅供本地开发和课程演示。
 
-6. 启动开发服务器
+## 用两篇文章和两个账号复现实验
 
-```powershell
-python manage.py runserver
-```
+1. **后台录入。** 在 `/admin/` 登录超级用户，进入“博客文章”，先后添加下表两篇短文。标题和正文由用户填写，作者、发布时间由服务器记录。可以在列表中搜索“Django”或按作者筛选。
+2. **公开阅读。** 退出后台，用游客身份打开首页。两篇文章都能读到，较早发布的文章在上方。展开“文章目录”可跳转到正文。游客访问 `/new_post/` 应跳转至登录页。
+3. **发布和编辑。** 在 [注册页](http://127.0.0.1:8000/accounts/register/) 注册 Alice。注册后自动登录。发布一篇文章，复制其编辑链接，修改正文并保存。发布时总数增加 1，编辑时总数、作者和发布时间不变。
+4. **换账号对照。** 在另一个独立浏览器会话注册 Bob。确认他能阅读 Alice 的文章，但看不到该文的编辑按钮。粘贴刚才复制的链接应得到 404。Bob 发布自己的文章后可以正常编辑。不要假定不同数据库中的文章编号相同。
+5. **退出。** 点击“退出登录”，应回到公开首页。再次访问自己的编辑链接，登录成功后会返回原页面。若此时登录的是另一位用户，系统会重新校验作者身份。
 
-7. 访问网站
+| 录入顺序 | 示例标题 | 可直接使用的示例正文 |
+|:--:|---|---|
+| 1 | 我的第一篇博客 | 今天搭好了博客，接下来会在这里记录学习笔记。 |
+| 2 | Django 开发学习记录 | 通过 Django ORM 定义文章模型，再用迁移命令创建数据表。 |
 
-http://127.0.0.1:8000/
+复现实验可以使用自选用户名及正文。报告截图取自开发时的 3 个账号和 6 篇文章。要复现相同数量，管理员再从前台发布一篇，Alice 发布两篇，Bob 发布一篇。
 
-## 数据库设计
+## 路由与权限
 
-项目采用 SQLite 数据库，通过 Django ORM 实现数据管理。
+| 路径 | 方法 | 行为 |
+|---|---|---|
+| `/` | GET | 所有人可查看全部文章 |
+| `/accounts/register/` | GET、POST | 注册普通用户并自动登录 |
+| `/accounts/login/` | GET、POST | 登录后优先返回原页面 |
+| `/accounts/logout/` | POST | 结束会话并返回首页 |
+| `/new_post/` | GET、POST | 登录后显示发布表单、保存新文章 |
+| `/edit_post/<文章编号>/` | GET、POST | 作者可查看并提交编辑表单 |
+| `/admin/` | 管理后台 | 使用本机创建的超级用户录入数据 |
 
-### BlogPost 博客文章模型
+编辑视图在构造表单前同时匹配文章主键与当前用户。对于携带有效 CSRF 令牌的请求，未登录时返回 302 并跳转至前台登录页，非作者或文章不存在时返回 404。缺少有效令牌的 POST 请求会先被 CSRF 中间件拦截并返回 403。
 
-| 字段       | 类型          | 说明     |
-| ---------- | ------------- | -------- |
-| id         | BigAutoField  | 文章主键 |
-| title      | CharField     | 文章标题 |
-| text       | TextField     | 文章正文 |
-| date_added | DateTimeField | 发布时间 |
-| owner      | ForeignKey    | 文章作者 |
+## 源码导读
 
-用户与博客文章之间为一对多关系，每篇文章均关联一个用户。
+| 文件或目录 | 主要职责 |
+|---|---|
+| [Blog/](Blog/) | 项目配置、SQLite、时区、登录跳转及总路由 |
+| [blogs/models.py](blogs/models.py) | `BlogPost` 包含标题、正文、发布时间及作者外键。发布时间相同时按主键升序排列 |
+| [blogs/forms.py](blogs/forms.py) 与 [blogs/views.py](blogs/views.py) | 表单只接收标题和正文。发布绑定当前用户，编辑更新原记录 |
+| [blogs/admin.py](blogs/admin.py) | 后台列表、搜索、筛选与作者关联 |
+| [accounts/](accounts/) | 用户注册、登录、退出与账号模板 |
+| [blogs/templates/](blogs/templates/) | 公共导航、首页、编辑器及权限提示页 |
+| [blogs/static/blogs/](blogs/static/blogs/) | 本地 SVG、响应式样式、文章目录与正文字数统计 |
 
-## 后台管理与示例数据初始化
-
-本项目使用 Django Admin 实现博客文章管理。
-
-### 1. 创建超级用户
-
-完成数据库迁移后，执行以下命令：
-
-```powershell
-python manage.py createsuperuser
-```
-
-按照提示设置用户名和密码。
-
-### 2. 启动开发服务器
-
-```powershell
-python manage.py runserver
-```
-
-### 3. 登录管理后台
-
-访问 http://127.0.0.1:8000/admin/
-
-使用自行创建的超级用户账号登录。
-
-### 4. 添加示例文章
-
-进入博客文章管理模块，添加以下两篇示例文章。
-
-| 标题                | 正文内容                       |
-| ------------------- | ------------------------------ |
-| 我的第一篇博客      | 简要介绍博客项目及开发经历     |
-| Django 开发学习记录 | 介绍 Django ORM 和后台管理功能 |
-
-文章作者由系统自动关联当前登录用户，
-发布时间由系统自动生成。
-
-### 5. 后台管理功能
-
-- 博客文章新增与编辑
-- 文章标题及正文关键词搜索
-- 发布时间与作者筛选
-- 自动关联文章作者
-- 文章编辑权限校验
-
-## 博客首页
-
-网站首页采用 Django MTV 开发模式，通过 ORM 查询博客文章，
-使用 Django 模板进行动态渲染。
-
-访问地址：http://127.0.0.1:8000/
-
-### 主要功能
-
-- 所有用户均可公开浏览博客文章
-- 按发布时间升序展示全部文章
-- 显示文章标题、正文、作者及发布时间
-- 动态统计文章数量
-- 无文章时显示友好提示
-- 根据用户身份展示管理后台入口
-- 支持不同屏幕宽度下的页面布局
-
-### 页面文件结构
-
-| 文件                             | 功能                   |
-| -------------------------------- | ---------------------- |
-| Blog/urls.py                     | 项目总路由             |
-| blogs/urls.py                    | 博客应用路由           |
-| blogs/views.py                   | 首页数据查询与页面渲染 |
-| blogs/templates/blogs/base.html  | 网站基础模板           |
-| blogs/templates/blogs/index.html | 首页文章展示模板       |
-| blogs/static/blogs/style.css     | 页面样式               |
-
-## 页面与交互
-
-- 首页按发布时间升序展示全文。“文章目录”可以直接跳到本页的指定文章，支持键盘操作。
-- 站点字标、星球页头和星形装饰使用本地 SVG，作者头像取用户名首字符。
-- 登录、注册、发布和编辑复用纸面样式。编辑器显示去掉空白字符后的字符数，保存成功后在首页提示一次。
-- 无权编辑或找不到文章时，前台编辑页返回同一张 404 页面。其他未匹配的路由在开发模式下仍由 Django 显示调试信息。
-- 不依赖外部字体、CDN 或前端构建工具。关闭 JavaScript 后仍可阅读、登录、发布、编辑和退出。
-
-界面验收时分别打开桌面和手机宽度，检查目录跳转、正文换行、表单错误提示与编辑权限。
-使用 `python manage.py test blogs.test_interface -v 2` 验证锚点、内容转义、成功提示、错误页与表单回填。
-
-## 前台发布与编辑
-
-1. 在 `/accounts/register/` 注册普通用户，或使用已有账号从 `/accounts/login/` 登录。
-2. 点击“发布文章”进入 `/new_post/`，填写标题和正文。保存后返回首页。
-3. 点击自己的文章旁的“编辑”进入 `/edit_post/<文章编号>/`。修改后保存，作者和发布时间保持不变。
-4. 游客可阅读全部文章。其他用户访问或提交他人的编辑页会收到 404。
-
-## 前台用户认证
-
-- 注册成功后自动登录并返回首页。普通用户可以发布文章及编辑本人的文章。
-- 游客访问发布或编辑页面时跳转至前台登录页，成功登录后优先返回原页面。
-- 点击导航中的“退出登录”提交 POST 请求，退出后返回公开首页。
-- 在两个独立的浏览器会话中分别注册两个账号，可以验证互相阅读和仅作者编辑的规则。
-- 普通用户无需访问后台。管理员仍可使用 `/admin/` 管理示例数据。
-
-## 文章权限验收
-
-| 操作 | 游客 | 已登录作者 | 其他已登录用户 |
-|---|---|---|---|
-| 阅读首页全部文章 | 可以 | 可以 | 可以 |
-| 发布新文章 | 跳转至前台登录 | 可以 | 可以 |
-| 打开或提交某篇文章的编辑表单 | 跳转至前台登录 | 可以 | 404 |
-
-表中提交请求以携带有效 CSRF 令牌为前提。缺少令牌的 POST 会被中间件拒绝（403）。
-编辑视图在构造表单前同时按文章编号和当前用户查询。非作者和不存在的文章都返回 404。
-
-### 手动复现
-
-1. 在未登录窗口浏览首页，再访问 `/new_post/`，确认跳到前台登录页。
-2. 用普通账号 A 登录，发布文章、修改正文并保存。确认文章总数只增加一篇，作者和发布时间不变。
-3. 在首页复制这篇文章的“编辑”链接。在独立浏览器会话中用账号 B 登录。
-4. B 应能阅读该文，但没有该文的编辑链接。粘贴 A 的编辑链接应收到 404。
-5. 回到 A 的窗口，确认相同链接能打开且内容未被改变。退出后仍可阅读，再访问编辑页则要求登录。
-
-### 独立运行权限测试
-
-```powershell
-python manage.py test blogs.test_permissions -v 2
-```
-
-测试使用 Django 临时测试数据库，自动创建账号和文章，不依赖本地文章编号。
-测试覆盖首页入口、游客跳转、非作者直接访问和提交、登录后的身份判断、发布编辑和退出。
+删除用户会级联删除其文章。首页加载全部文章，暂未分页。当前使用的本地 SQLite 文件位于项目根目录。
 
 ## 自动化测试
 
-执行以下命令运行测试：
+在项目根目录运行。Django 会自动创建隔离的测试数据库，测试结束后将其销毁。无需提前创建管理员或录入文章。
 
 ```powershell
-python manage.py test blogs accounts
+.\.venv\Scripts\python.exe manage.py test blogs accounts -v 2
 ```
 
-当前测试覆盖文章创建、数据存储、作者关联、发布时间记录、
-游客公开访问、文章时间排序、空数据处理，以及前台发布、编辑、表单校验、作者权限、注册、登录跳转、退出与 CSRF 防护。
+| 测试模块 | 用例数 | 核查重点 |
+|---|---:|---|
+| `blogs.tests` | 9 | 模型、首页排序、发布与编辑、字段验证 |
+| `accounts.tests` | 7 | 注册、登录、返回原页面、注销及 CSRF |
+| `blogs.test_permissions` | 5 | 跨账号访问、表单处理顺序及数据不变性 |
+| `blogs.test_interface` | 4 | 文章锚点、文本转义、单次提示、错误页及表单回填 |
+| **合计** | **25** | 正常完成时输出 `OK` |
 
-## 开发进度
+单独检查作者权限时，执行 `.\.venv\Scripts\python.exe manage.py test blogs.test_permissions -v 2`。其中一项测试让 Bob 携带有效 CSRF 令牌提交 Alice 的编辑表单，检查响应为 404、表单构造次数为零，且请求前后的全部文章字段一致。
 
-- [x] 开发环境配置
-- [x] Django 项目初始化
-- [x] 数据库模型设计
-- [x] 后台管理与示例数据初始化
-- [x] 博客首页展示
-- [x] 文章新增与编辑
-- [x] 用户注册、登录与退出
-- [x] 用户权限管理与验收测试
-- [x] 响应式界面与功能回归测试
+## 复核作者查询次数
+
+下列只读实验对应报告中的数据库查询对照。先准备至少 6 篇文章。在 PowerShell 中一次复制整个代码块，输出的三列依次为文章数、逐篇取作者时的 SQL 条数、预先关联作者时的 SQL 条数。每组都核对文章编号和作者名是否一致。
+
+```powershell
+$query = @'
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
+from blogs.models import BlogPost
+
+for n in (1, 3, 6):
+    samples = []
+    for qs in (BlogPost.objects.all(), BlogPost.objects.select_related('owner')):
+        with CaptureQueriesContext(connection) as log:
+            rows = [(p.pk, p.owner.username) for p in qs[:n]]
+        samples.append((rows, len(log)))
+    assert samples[0][0] == samples[1][0]
+    print(len(rows), samples[0][1], samples[1][1])
+'@
+.\.venv\Scripts\python.exe manage.py shell -c $query
+```
+
+在 6 篇文章的样本上，三行结果分别为 `1 2 1`、`3 4 1` 和 `6 7 1`。计数只覆盖文章及作者读取，不包含会话、页面渲染、网络传输或浏览器加载。
