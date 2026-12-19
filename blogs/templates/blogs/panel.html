@@ -1,0 +1,14 @@
+{% extends "blogs/base.html" %}
+{% block width %}panel{% endblock %}
+{% block content %}
+<div class="frame">
+    <section class="paper">
+        <div class="headline">
+            <h1>{% block heading %}{% endblock %}</h1>
+            <span class="serial" aria-hidden="true">{% block code %}ID{% endblock %}</span>
+        </div>
+        <div class="inner">{% block body %}{% endblock %}</div>
+    </section>
+    <div class="grip" aria-hidden="true"></div>
+</div>
+{% endblock %}

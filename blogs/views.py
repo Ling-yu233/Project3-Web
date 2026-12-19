@@ -1,3 +1,5 @@
+from django.contrib import messages
+from django.http import Http404
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
@@ -26,6 +28,7 @@ def new_post(request):
         post = form.save(commit=False)
         post.owner = request.user
         post.save()
+        messages.success(request, "文章已发布。")
         return redirect("blogs:index")
     return render(request, "blogs/new_post.html", {"form": form})
 
@@ -34,11 +37,16 @@ def new_post(request):
 @require_http_methods(["GET", "POST"])
 def edit_post(request, post_id):
     """仅作者能打开编辑页或提交修改。"""
-    post = get_object_or_404(BlogPost, pk=post_id, owner=request.user)
+    try:
+        post = get_object_or_404(BlogPost, pk=post_id, owner=request.user)
+    except Http404:
+        # 即使开启开发调试，也给无权限和不存在的文章显示相同提示。
+        return render(request, "404.html", status=404)
     form = BlogPostForm(
         request.POST if request.method == "POST" else None, instance=post
     )
     if request.method == "POST" and form.is_valid():
         form.save()
+        messages.success(request, "修改已保存。")
         return redirect("blogs:index")
     return render(request, "blogs/edit_post.html", {"form": form})

@@ -1,54 +1,59 @@
 {% load static %}
-
 <!doctype html>
 <html lang="zh-CN">
-
 <head>
     <meta charset="utf-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1">
-
-    <title>
-        {% block title %}首页{% endblock %} · 开发手记
-    </title>
-
-    <link rel="stylesheet"
-          href="{% static 'blogs/style.css' %}">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#151419">
+    <title>{% block title %}全部文章{% endblock %} · 开发手记</title>
+    <link rel="icon" href="{% static 'blogs/orbit.svg' %}">
+    <link rel="stylesheet" href="{% static 'blogs/style.css' %}">
+    <script defer src="{% static 'blogs/journal.js' %}"></script>
 </head>
-
-<body>
-
-    <!-- 网站顶部导航 -->
-    <header>
-        <a href="{% url 'blogs:index' %}">
-            开发手记
-        </a>
-
-        <nav aria-label="用户导航">
-            {% if user.is_authenticated %}
-                <span>你好，{{ user.username }}</span>
-                <a href="{% url 'blogs:new_post' %}">发布文章</a>
-                {% if user.is_staff %}
-                    <a href="{% url 'admin:index' %}">管理后台</a>
-                {% endif %}
-                <form method="post" action="{% url 'accounts:logout' %}">
-                    {% csrf_token %}
-                    <button type="submit">退出登录</button>
-                </form>
-            {% else %}
-                <a href="{% url 'accounts:login' %}">登录</a>
-                <a href="{% url 'accounts:register' %}">注册</a>
-            {% endif %}
-        </nav>
-    </header>
-
-    <!-- 页面主体内容 -->
-    <main>
-        {% block content %}
+<body id="top">
+<a class="skip" href="#main">跳至正文</a>
+<header class="mast">
+    <a class="brand" href="{% url 'blogs:index' %}" aria-label="开发手记首页">
+        <img src="{% static 'blogs/wordmark.svg' %}" alt="开发手记" width="467" height="108">
+        <span aria-hidden="true">DEVELOPER <i></i> JOURNAL</span>
+    </a>
+    <nav aria-label="用户导航">
+        {% if user.is_authenticated %}
+            <span class="hello">你好，{{ user.username }}</span>
+            <a class="pill primary" href="{% url 'blogs:new_post' %}"><b aria-hidden="true">＋</b> 发布文章</a>
+            {% if user.is_staff %}<a class="pill" href="{% url 'admin:index' %}">管理后台</a>{% endif %}
+            <form method="post" action="{% url 'accounts:logout' %}">
+                {% csrf_token %}
+                <button class="pill" type="submit">退出登录</button>
+            </form>
+        {% else %}
+            <a class="pill" href="{% url 'accounts:login' %}">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 6 0 0 1 16 0v1"/></svg>登录
+            </a>
+            <a class="pill primary" href="{% url 'accounts:register' %}">注册 <span aria-hidden="true">↗</span></a>
+        {% endif %}
+    </nav>
+</header>
+<main id="main" class="{% block width %}journal{% endblock %}">
+    {% if messages %}
+        {% for message in messages %}
+            <div role="status" class="notice">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+    <div class="tabs">
+        <div class="tab">
+            <svg aria-hidden="true" viewBox="0 0 32 32" class="book">
+                <path d="M10 5h15q3 0 3 3v18H10Z" fill="#a792ff" stroke="none"/>
+                <path d="M5 7h15q3 0 3 3v17H5q-2 0-2-3V10Q3 7 5 7ZM3 24q0-3 3-3h17M8 12h10m-10 4h5"/>
+            </svg>
+            {% block tab %}全部文章{% endblock %}
+        </div>
+        {% block tools %}
+        <a class="back" href="{% url 'blogs:index' %}">← 返回首页</a>
         {% endblock %}
-    </main>
-
+    </div>
+    {% block content %}{% endblock %}
+</main>
+<footer><span>开发手记</span><i aria-hidden="true"></i><a href="#top">回到顶部 ↑</a></footer>
 </body>
-
 </html>

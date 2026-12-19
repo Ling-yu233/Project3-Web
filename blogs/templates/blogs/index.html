@@ -1,44 +1,54 @@
 {% extends "blogs/base.html" %}
 
+{% block tab %}全部文章 <span class="count">{{ posts|length|stringformat:"02d" }}</span>{% endblock %}
+{% block tools %}
+{% if posts %}
+<details class="directory">
+    <summary>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h13"/></svg>
+        文章目录
+    </summary>
+    <nav aria-label="跳转到文章">
+        {% for post in posts %}
+        <a href="#post-{{ post.pk }}"><small>{{ forloop.counter|stringformat:"02d" }}</small>{{ post.title }}</a>
+        {% endfor %}
+    </nav>
+</details>
+<span class="order">发布时间 ↑</span>
+{% endif %}
+{% endblock %}
+
 {% block content %}
-
-<h1>
-    全部文章
-    <small>共 {{ posts|length }} 篇</small>
-</h1>
-
-{% for post in posts %}
-
-    <article>
-
-        <!-- 文章标题 -->
-        <h2>{{ post.title }}</h2>
-
-        <!-- 作者及发布时间 -->
-        <p class="meta">
-
-            {{ post.owner.username }} ·
-
-            <time datetime="{{ post.date_added|date:'c' }}">
-                {{ post.date_added|date:"Y-m-d H:i:s" }}
-            </time>
-
-            {% if user.is_authenticated and user.pk == post.owner_id %}
-                · <a href="{% url 'blogs:edit_post' post.pk %}">编辑</a>
-            {% endif %}
-        </p>
-
-        <!-- 文章正文 -->
-        <div>
-            {{ post.text|linebreaksbr }}
+{% if posts %}<h1 class="visually-hidden">全部文章</h1>{% endif %}
+<div class="frame">
+    {% for post in posts %}
+    <article id="post-{{ post.pk }}" class="paper">
+        <div class="headline">
+            <h2>{{ post.title }}</h2>
+            <span class="serial" aria-hidden="true">LOG / {{ forloop.counter|stringformat:"02d" }}</span>
         </div>
-
+        <div class="entry">
+            <div class="avatar planet-{{ post.owner_id|divisibleby:2|yesno:'even,odd' }}" aria-hidden="true">
+                <span>{{ post.owner.username|first|upper }}</span>
+            </div>
+            <div class="copy">
+                <div class="meta">
+                    <strong>{{ post.owner.username }}</strong>
+                    <time datetime="{{ post.date_added|date:'c' }}">{{ post.date_added|date:"Y-m-d H:i:s" }}</time>
+                    {% if user.is_authenticated and user.pk == post.owner_id %}
+                        <a class="edit" href="{% url 'blogs:edit_post' post.pk %}">编辑</a>
+                    {% endif %}
+                </div>
+                <div class="body-text">{{ post.text|linebreaks }}</div>
+            </div>
+        </div>
     </article>
-
-{% empty %}
-
-    <p>暂无文章。</p>
-
-{% endfor %}
-
+    {% empty %}
+    <section class="paper empty">
+        <h1>暂无文章。</h1>
+        {% if user.is_authenticated %}<a href="{% url 'blogs:new_post' %}">写第一篇文章 →</a>{% else %}<a href="{% url 'accounts:login' %}">登录后写第一篇文章 →</a>{% endif %}
+    </section>
+    {% endfor %}
+    <div class="grip" aria-hidden="true"></div>
+</div>
 {% endblock %}

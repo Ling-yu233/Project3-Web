@@ -1,0 +1,9 @@
+{% extends "blogs/panel.html" %}
+{% block title %}页面不可用{% endblock %}
+{% block tab %}开发手记{% endblock %}
+{% block heading %}页面不可用{% endblock %}
+{% block code %}404{% endblock %}
+{% block body %}
+<p>页面不存在，或当前账号没有访问权限。</p>
+<a class="submit" href="{% url 'blogs:index' %}">返回首页</a>
+{% endblock %}

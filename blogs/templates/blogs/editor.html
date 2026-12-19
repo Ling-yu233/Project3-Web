@@ -1,0 +1,15 @@
+{% extends "blogs/panel.html" %}
+{% block width %}editor{% endblock %}
+{% block tab %}文章编辑器{% endblock %}
+{% block code %}WRITE{% endblock %}
+{% block body %}
+<form method="post" class="fields" data-editor>
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="actions">
+        <a href="{% url 'blogs:index' %}">取消</a>
+        <span class="length"></span>
+        <button class="submit" type="submit">{% block save %}{% endblock %}</button>
+    </div>
+</form>
+{% endblock %}

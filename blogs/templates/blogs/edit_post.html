@@ -1,13 +1,4 @@
-{% extends "blogs/base.html" %}
-
+{% extends "blogs/editor.html" %}
 {% block title %}编辑文章{% endblock %}
-
-{% block content %}
-<h1>编辑文章</h1>
-<form method="post" class="post-form">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">保存修改</button>
-    <a href="{% url 'blogs:index' %}">取消</a>
-</form>
-{% endblock %}
+{% block heading %}编辑文章{% endblock %}
+{% block save %}保存修改{% endblock %}

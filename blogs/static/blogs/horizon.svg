@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="580" viewBox="0 0 1600 580">
+ <defs>
+  <radialGradient id="air">
+   <stop offset=".73" stop-color="#8371fa"/>
+   <stop offset=".775" stop-color="#bfaaff"/>
+   <stop offset=".807" stop-color="#9780ff" stop-opacity=".88"/>
+   <stop offset=".86" stop-color="#8163fc" stop-opacity=".47"/>
+   <stop offset=".925" stop-color="#745ddb" stop-opacity=".15"/>
+   <stop offset="1" stop-color="#796dea" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="ground">
+   <stop offset=".57" stop-color="#141318"/>
+   <stop offset=".75" stop-color="#17171a"/>
+   <stop offset=".86" stop-color="#272720"/>
+   <stop offset=".93" stop-color="#666b32"/>
+   <stop offset=".975" stop-color="#a7b545"/>
+   <stop offset="1" stop-color="#e5f679"/>
+  </radialGradient>
+  <linearGradient id="shade" x1=".15" y1=".26" x2=".87" y2=".05">
+   <stop stop-color="#131216" stop-opacity=".94"/>
+   <stop offset=".5" stop-color="#16151b" stop-opacity=".52"/>
+   <stop offset="1" stop-color="#141216" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="ends">
+   <stop stop-color="white" stop-opacity="0"/><stop offset=".26" stop-color="white"/>
+   <stop offset=".76" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+  </linearGradient>
+  <mask id="fade"><rect width="1600" height="580" fill="url(#ends)"/></mask>
+  <pattern id="print" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+   <circle cx="1.6" cy="1.6" r="1.1" fill="#0e0c17"/>
+  </pattern>
+  <pattern id="raster" width="4" height="4" patternUnits="userSpaceOnUse">
+   <rect width="4" height="1.3" fill="#100f19"/>
+  </pattern>
+  <path id="spark" d="M0-18Q1-1 14 0Q1 1 0 18Q-1 1-14 0Q-1-1 0-18"/>
+  <pattern id="stars" width="381" height="207" patternUnits="userSpaceOnUse" fill="#fcf8e7">
+   <circle cx="16" cy="115" r="1"/><circle cx="184" cy="159" r="1.1"/><circle cx="33" cy="37" r=".7"/>
+   <circle cx="273" cy="86" r=".95"/><circle cx="265" cy="181" r=".6"/><circle cx="313" cy="158" r=".75"/>
+   <circle cx="112" cy="73" r="1.2"/><circle cx="208" cy="51" r=".8"/><circle cx="329" cy="26" r="1.5"/>
+   <circle cx="54" cy="134" r=".6"/><circle cx="218" cy="67" r=".6"/><circle cx="134" cy="98" r=".7"/>
+   <circle cx="381" cy="164" r="1.2"/><circle cx="117" cy="176" r=".7"/><circle cx="86" cy="78" r=".6"/>
+  </pattern>
+ </defs>
+ <g mask="url(#fade)">
+  <circle cx="855" cy="548" r="630" fill="url(#air)"/>
+  <g fill="none" stroke="#cbc2ff" stroke-width="1" opacity=".32">
+   <circle cx="855" cy="548" r="536"/><circle cx="855" cy="548" r="528" stroke-dasharray="1 6"/>
+  </g>
+  <circle cx="855" cy="548" r="494" fill="url(#ground)"/>
+  <circle cx="855" cy="548" r="494" fill="url(#shade)"/>
+  <rect width="1600" height="580" fill="url(#print)" opacity=".21"/>
+  <rect width="1600" height="580" fill="url(#raster)" opacity=".24"/>
+  <g fill="none" stroke="#e3e0ff">
+   <path d="M380 522 Q940 90 1500 12" opacity=".34"/>
+   <path d="M390 525 Q940 95 1500 15" stroke-dasharray="2 7" opacity=".35"/>
+   <path d="M0 201 Q940 -183 1580 402" opacity=".15"/>
+  </g>
+  <rect width="1600" height="510" fill="url(#stars)" opacity=".65"/>
+  <g fill="#fffbe5">
+   <use href="#spark" transform="translate(250 82) scale(.69)"/><use href="#spark" transform="translate(1000 81) scale(1.27)"/>
+   <use href="#spark" transform="translate(809 155) scale(.53)"/><use href="#spark" transform="translate(1391 170) scale(.63)"/>
+   <use href="#spark" transform="translate(1219 30) scale(.46)"/><use href="#spark" transform="translate(594 42) scale(.42)"/>
+  </g>
+  <g transform="translate(1139 99)"><circle r="11" stroke="#e7ef99" fill="none"/><circle r="5" fill="#e5fb82"/></g>
+ </g>
+</svg>

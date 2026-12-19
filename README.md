@@ -12,7 +12,7 @@ Python 程序设计课程项目三：Web 开发。
 - Python 3.13
 - Django 5.2 LTS
 - SQLite
-- HTML / CSS
+- HTML / CSS / JavaScript
 
 ## 环境配置
 
@@ -140,6 +140,17 @@ python manage.py runserver
 | blogs/templates/blogs/index.html | 首页文章展示模板       |
 | blogs/static/blogs/style.css     | 页面样式               |
 
+## 页面与交互
+
+- 首页按发布时间升序展示全文。“文章目录”可以直接跳到本页的指定文章，支持键盘操作。
+- 站点字标、星球页头和星形装饰使用本地 SVG，作者头像取用户名首字符。
+- 登录、注册、发布和编辑复用纸面样式。编辑器显示去掉空白字符后的字符数，保存成功后在首页提示一次。
+- 无权编辑或找不到文章时，前台编辑页返回同一张 404 页面。其他未匹配的路由在开发模式下仍由 Django 显示调试信息。
+- 不依赖外部字体、CDN 或前端构建工具。关闭 JavaScript 后仍可阅读、登录、发布、编辑和退出。
+
+界面验收时分别打开桌面和手机宽度，检查目录跳转、正文换行、表单错误提示与编辑权限。
+使用 `python manage.py test blogs.test_interface -v 2` 验证锚点、内容转义、成功提示、错误页与表单回填。
+
 ## 前台发布与编辑
 
 1. 在 `/accounts/register/` 注册普通用户，或使用已有账号从 `/accounts/login/` 登录。
@@ -204,4 +215,4 @@ python manage.py test blogs accounts
 - [x] 文章新增与编辑
 - [x] 用户注册、登录与退出
 - [x] 用户权限管理与验收测试
-- [ ] 功能测试
+- [x] 响应式界面与功能回归测试
