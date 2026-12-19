@@ -66,3 +66,32 @@ small,
 .meta {
     margin: 4px 0 16px;
 }
+
+/* 发布与编辑页面 */
+header { flex-wrap: wrap; gap: 12px; }
+header a:first-child { margin-right: auto; }
+
+.post-form label { display: block; font-weight: bold; }
+.post-form input[type="text"],
+.post-form textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #879e99;
+    border-radius: 6px;
+    font: inherit;
+    color: inherit;
+}
+.post-form textarea { resize: vertical; }
+.post-form button {
+    margin-right: 16px;
+    padding: 8px 20px;
+    border: 0;
+    border-radius: 6px;
+    background: #16665d;
+    color: white;
+    font: inherit;
+    cursor: pointer;
+}
+.post-form button:hover { background: #104c46; }
+.post-form .errorlist { color: #a32626; }

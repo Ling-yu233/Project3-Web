@@ -1,5 +1,6 @@
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import Client, TestCase
+from django.urls import reverse
 
 from .models import BlogPost
 
@@ -91,3 +92,82 @@ class HomePageTests(TestCase):
             html.index("早发文章"),
             html.index("晚发文章")
         )
+
+
+class PostFormTests(TestCase):
+    def setUp(self):
+        User = get_user_model()
+        self.alice = User.objects.create_user(username="alice")
+        self.bob = User.objects.create_user(username="bob")
+        self.post = BlogPost.objects.create(
+            title="原标题", text="原正文", owner=self.alice
+        )
+        self.new = reverse("blogs:new_post")
+        self.edit = reverse("blogs:edit_post", args=[self.post.pk])
+        self.payload = {"title": "新标题", "text": "新正文", "owner": self.bob.pk}
+
+    def test_guest_cannot_write(self):
+        home = self.client.get("/")
+        self.assertContains(home, "原标题")
+        self.assertNotContains(home, self.new)
+        self.assertNotContains(home, self.edit)
+        for url in (self.new, self.edit):
+            self.assertEqual(self.client.get(url).status_code, 302)
+            self.assertEqual(self.client.post(url, self.payload).status_code, 302)
+        self.assertEqual(BlogPost.objects.count(), 1)
+        self.post.refresh_from_db()
+        self.assertEqual(self.post.title, "原标题")
+
+    def test_publish_uses_current_user(self):
+        self.client.force_login(self.alice)
+        self.assertContains(self.client.get("/"), self.new)
+        self.assertTemplateUsed(self.client.get(self.new), "blogs/new_post.html")
+        response = self.client.post(self.new, self.payload)
+        self.assertRedirects(response, reverse("blogs:index"))
+        self.assertEqual(BlogPost.objects.count(), 2)
+        self.assertEqual(BlogPost.objects.get(title="新标题").owner, self.alice)
+
+    def test_owner_updates_same_post(self):
+        self.client.force_login(self.alice)
+        self.assertContains(self.client.get("/"), self.edit)
+        self.assertContains(self.client.get(self.edit), "原正文")
+        published_at = self.post.date_added
+        response = self.client.post(self.edit, self.payload)
+        self.assertRedirects(response, reverse("blogs:index"))
+        self.post.refresh_from_db()
+        self.assertEqual(BlogPost.objects.count(), 1)
+        self.assertEqual(self.post.title, "新标题")
+        self.assertEqual(self.post.text, "新正文")
+        self.assertEqual(self.post.owner, self.alice)
+        self.assertEqual(self.post.date_added, published_at)
+
+    def test_non_owner_cannot_edit(self):
+        self.client.force_login(self.bob)
+        home = self.client.get("/")
+        self.assertContains(home, "原正文")
+        self.assertNotContains(home, self.edit)
+        self.assertEqual(self.client.get(self.edit).status_code, 404)
+        self.assertEqual(self.client.post(self.edit, self.payload).status_code, 404)
+        self.post.refresh_from_db()
+        self.assertEqual(self.post.title, "原标题")
+        self.assertEqual(self.post.text, "原正文")
+
+    def test_invalid_input_does_not_save(self):
+        self.client.force_login(self.alice)
+        for url in (self.new, self.edit):
+            for invalid in ({"title": " ", "text": "正文"},
+                            {"title": "标题", "text": " "},
+                            {"title": "长" * 201, "text": "正文"}):
+                response = self.client.post(url, invalid)
+                self.assertEqual(response.status_code, 200)
+                self.assertTrue(response.context["form"].errors)
+        self.assertEqual(BlogPost.objects.count(), 1)
+        self.post.refresh_from_db()
+        self.assertEqual(self.post.title, "原标题")
+
+    def test_csrf_is_required(self):
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.alice)
+        for url in (self.new, self.edit):
+            self.assertContains(client.get(url), "csrfmiddlewaretoken")
+            self.assertEqual(client.post(url, self.payload).status_code, 403)
