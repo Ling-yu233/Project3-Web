@@ -22,6 +22,9 @@ urlpatterns = [
     # Django 后台管理
     path("admin/", admin.site.urls),
 
+    # 普通用户注册、登录与退出
+    path("accounts/", include("accounts.urls")),
+
     # 博客应用路由
     path("", include("blogs.urls")),
 ]

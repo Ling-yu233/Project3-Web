@@ -35,6 +35,7 @@ ALLOWED_HOSTS = []
 INSTALLED_APPS = [
     # 本地应用
     'blogs.apps.BlogsConfig',
+    'accounts.apps.AccountsConfig',
 
     # Django 内置应用
     'django.contrib.admin',
@@ -131,5 +132,7 @@ STATIC_URL = 'static/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# 第七阶段接入普通用户登录页后，改为对应的登录路由。
-LOGIN_URL = "admin:login"
+# 前台用户认证。访问受保护页面时，登录成功后优先跳回原页面。
+LOGIN_URL = "accounts:login"
+LOGIN_REDIRECT_URL = "blogs:index"
+LOGOUT_REDIRECT_URL = "blogs:index"

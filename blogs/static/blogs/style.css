@@ -69,10 +69,11 @@ small,
 
 /* 发布与编辑页面 */
 header { flex-wrap: wrap; gap: 12px; }
-header a:first-child { margin-right: auto; }
+header > a { margin-right: auto; }
 
 .post-form label { display: block; font-weight: bold; }
 .post-form input[type="text"],
+.post-form input[type="password"],
 .post-form textarea {
     width: 100%;
     box-sizing: border-box;
@@ -95,3 +96,32 @@ header a:first-child { margin-right: auto; }
 }
 .post-form button:hover { background: #104c46; }
 .post-form .errorlist { color: #a32626; }
+
+/* 前台账号导航与表单 */
+header nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 18px;
+    min-width: 0;
+}
+header nav span { color: #526560; }
+header nav button {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #16665d;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+}
+header nav button:hover { text-decoration: underline; }
+.account-panel { max-width: 460px; margin: 36px auto; }
+.account-panel .helptext,
+.account-panel ul:not(.errorlist) {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #526560;
+}
+.account-panel ul { padding-left: 1.25em; }
+.account-panel input:focus { outline: 2px solid #16665d; }
