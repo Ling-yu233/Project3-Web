@@ -50,11 +50,37 @@ python manage.py runserver
 
 http://127.0.0.1:8000/
 
+## 数据库设计
+
+项目采用 SQLite 数据库，通过 Django ORM 实现数据管理。
+
+### BlogPost 博客文章模型
+
+| 字段       | 类型          | 说明     |
+| ---------- | ------------- | -------- |
+| id         | BigAutoField  | 文章主键 |
+| title      | CharField     | 文章标题 |
+| text       | TextField     | 文章正文 |
+| date_added | DateTimeField | 发布时间 |
+| owner      | ForeignKey    | 文章作者 |
+
+用户与博客文章之间为一对多关系，每篇文章均关联一个用户。
+
+## 自动化测试
+
+执行以下命令运行测试：
+
+```powershell
+python manage.py test blogs
+```
+
+当前测试覆盖文章创建、数据存储、作者关联及发布时间记录。
+
 ## 开发进度
 
 - [x] 开发环境配置
 - [x] Django 项目初始化
-- [ ] 数据库模型设计
+- [x] 数据库模型设计
 - [ ] 博客首页展示
 - [ ] 文章新增与编辑
 - [ ] 用户注册与登录
